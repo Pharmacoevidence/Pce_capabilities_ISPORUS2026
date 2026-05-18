@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacoevidence — Shaping HEOR with Gen AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--bg:#070f26;--bg2:#0b1535;--bg3:#0f1c44;--card:#0d1940;--border:#1a2d5e;--accent:#1b72e8;--accent2:#7b4fd8;--text:#b8cce8;--heading:#fff;--muted:#4e6488;--tag-bg:rgba(27,114,232,.1);--tag-border:rgba(27,114,232,.3)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:62px;background:rgba(7,15,38,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--heading)}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{color:var(--muted);font-size:.78rem;font-weight:500;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--accent)}
+.nav-cta{background:var(--accent);color:#fff;padding:.42rem 1.2rem;border-radius:4px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-decoration:none;text-transform:uppercase;transition:opacity .2s}
+.nav-cta:hover{opacity:.85}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:7rem 3rem 4rem;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(27,114,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(27,114,232,.05) 1px,transparent 1px);background-size:60px 60px}
+.hero-glow{position:absolute;top:-200px;right:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(27,114,232,.16) 0%,transparent 65%);pointer-events:none}
+.hero-glow2{position:absolute;bottom:-100px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(123,79,216,.12) 0%,transparent 65%);pointer-events:none}
+.hero-inner{position:relative;max-width:920px}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;background:var(--tag-bg);border:1px solid var(--tag-border);color:var(--accent);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:.32rem .9rem;border-radius:20px;margin-bottom:1.75rem}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,6vw,5rem);font-weight:700;color:var(--heading);line-height:1.08;margin-bottom:1.25rem}
+h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{font-size:1rem;color:var(--text);max-width:560px;margin-bottom:2rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.btn-p{background:var(--accent);color:#fff;padding:.72rem 1.8rem;border-radius:4px;font-size:.82rem;font-weight:600;letter-spacing:.06em;text-decoration:none;text-transform:uppercase;transition:all .2s}
+.btn-p:hover{opacity:.85;transform:translateY(-1px)}
+.btn-o{border:1px solid var(--border);color:var(--text);padding:.72rem 1.8rem;border-radius:4px;font-size:.82rem;font-weight:500;text-decoration:none;letter-spacing:.06em;text-transform:uppercase;transition:all .2s}
+.btn-o:hover{border-color:var(--accent);color:var(--accent)}
+.hero-certs{display:flex;gap:1.5rem;flex-wrap:wrap}
+.cert-pill{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.cert-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.stat-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stat-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-item{text-align:center;padding:2rem 1rem;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'IBM Plex Mono',monospace;font-size:2.6rem;font-weight:500;color:var(--accent);line-height:1;display:block;margin-bottom:.3rem}
+.stat-label{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+section{padding:5rem 3rem}
+.si{max-width:1100px;margin:0 auto}
+.stag{font-size:.7rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.stag::before{content:'';flex:0 0 22px;height:1px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,3.5vw,2.8rem);font-weight:700;color:var(--heading);line-height:1.1;margin-bottom:.75rem}
+.ssub{font-size:.9rem;color:var(--muted);max-width:560px;margin-bottom:2.5rem}
+.fi{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.fi.vis{opacity:1;transform:translateY(0)}
+/* Proof */
+.pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.pp-card{background:var(--card);padding:2.25rem;transition:background .2s}
+.pp-card:hover{background:var(--bg3)}
+.pp-icon{font-size:1.6rem;margin-bottom:.75rem}
+.pp-title{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--heading);margin-bottom:.5rem}
+.pp-body{font-size:.83rem;color:var(--muted);line-height:1.65}
+.pp-hl{color:var(--accent);font-weight:600}
+/* Transform */
+.tw{display:grid;grid-template-columns:1fr 160px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ts{padding:2.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.ts.bef{background:linear-gradient(135deg,rgba(220,40,40,.08),rgba(220,40,40,.02))}
+.ts.aft{background:linear-gradient(135deg,rgba(27,114,232,.1),rgba(123,79,216,.05))}
+.tm{background:var(--card);border-left:1px solid var(--border);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;gap:1rem}
+.tlabel{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.tlabel.bad{color:#e05050}.tlabel.good{color:var(--accent)}
+.donut-svg{width:90px;height:90px}
+.t-list{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.t-list li{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--text)}
+.t-list li::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.t-list.bad li::before{background:#e05050}
+.t-list.good li::before{background:var(--accent)}
+.t-mid-title{font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:700;color:var(--heading);text-align:center;line-height:1.3}
+.arrow-txt{font-size:1.8rem;color:var(--accent2)}
+.t-meta{font-size:.65rem;color:var(--muted);text-align:center;line-height:1.5}
+/* Services */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.svc-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all .25s;display:flex;flex-direction:column}
+.svc-card:hover{border-color:rgba(27,114,232,.4);transform:translateY(-2px)}
+.svc-top{padding:1.6rem 1.6rem 1.25rem;flex:1}
+.svc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem}
+.svc-icon{font-size:1.4rem}
+.svc-badge{font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--accent);background:var(--tag-bg);border:1px solid var(--tag-border);padding:.15rem .5rem;border-radius:3px;white-space:nowrap}
+.svc-title{font-size:.95rem;font-weight:600;color:var(--heading);margin-bottom:.4rem}
+.svc-body{font-size:.79rem;color:var(--muted);line-height:1.55}
+.svc-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.7rem}
+.tag{font-size:.62rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;background:var(--tag-bg);border:1px solid var(--tag-border);color:var(--accent);padding:.15rem .48rem;border-radius:3px}
+.svc-ai{background:rgba(27,114,232,.06);border-top:1px solid rgba(27,114,232,.15);padding:.9rem 1.6rem;font-size:.76rem;color:var(--muted);line-height:1.5}
+.svc-ai strong{color:var(--text);font-weight:600}
+.svc-ai em{color:var(--accent);font-style:normal}
+/* Charts */
+.chart-2col{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:2rem}
+.chart-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--heading);margin-bottom:.25rem}
+.chart-sub{font-size:.76rem;color:var(--muted);margin-bottom:1.25rem}
+/* SLR compare */
+.slr-2col{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.slr-col-lbl{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem}
+.slr-col-lbl.trad{color:#e05050}.slr-col-lbl.ai{color:var(--accent)}
+.slr-row{margin-bottom:1rem}
+.slr-phase{font-size:.8rem;color:var(--text);margin-bottom:.3rem;display:flex;justify-content:space-between;align-items:center}
+.slr-phase span{font-family:'IBM Plex Mono',monospace;font-size:.73rem;font-weight:500}
+.slr-track{background:rgba(255,255,255,.05);border-radius:3px;height:9px;overflow:hidden}
+.slr-bar{height:100%;border-radius:3px;width:0;transition:width 1.2s ease}
+.slr-bar.trad{background:linear-gradient(90deg,#e05050,#c03030)}
+.slr-bar.ai{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.slr-save-box{text-align:center;background:linear-gradient(135deg,rgba(27,114,232,.08),rgba(123,79,216,.06));border:1px solid rgba(27,114,232,.2);border-radius:8px;padding:1.5rem;margin-top:2rem}
+.slr-save-num{font-family:'IBM Plex Mono',monospace;font-size:2.4rem;color:var(--accent);font-weight:500;line-height:1}
+.slr-save-lbl{font-size:.73rem;color:var(--muted);margin-top:.3rem;letter-spacing:.06em;text-transform:uppercase}
+/* NICE case */
+.nice-wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:2.5rem;align-items:center}
+.nice-stamp{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,193,7,.1);border:1px solid rgba(255,193,7,.3);color:#ffc107;font-size:.67rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.22rem .65rem;border-radius:3px;margin-bottom:1rem}
+.nice-title{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:700;color:var(--heading);line-height:1.2;margin-bottom:.7rem}
+.nice-body{font-size:.82rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem}
+.nice-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.nice-stat{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.8rem;text-align:center}
+.nice-stat-n{font-family:'IBM Plex Mono',monospace;font-size:1.3rem;color:var(--accent);font-weight:500;line-height:1;display:block;margin-bottom:.2rem}
+.nice-stat-l{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.nice-chart-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.75rem}
+.nice-chart-ht{font-size:.82rem;font-weight:600;color:var(--heading);margin-bottom:.2rem}
+.nice-chart-st{font-size:.71rem;color:var(--muted);margin-bottom:1.25rem}
+/* Cases */
+.cases-2col{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+.case-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:2rem;display:flex;flex-direction:column;transition:border-color .2s}
+.case-card:hover{border-color:rgba(27,114,232,.35)}
+.case-lbl{font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.85rem;display:flex;align-items:center;gap:.5rem}
+.case-lbl::before{content:'';flex:0 0 14px;height:1px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.case-title{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--heading);margin-bottom:.55rem;line-height:1.25}
+.case-body{font-size:.79rem;color:var(--muted);line-height:1.65;flex:1}
+.case-metric{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--border);display:flex;align-items:baseline;gap:.5rem}
+.case-n{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;color:var(--accent);font-weight:500;line-height:1}
+.case-l{font-size:.74rem;color:var(--muted)}
+.award{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,193,7,.1);border:1px solid rgba(255,193,7,.3);color:#ffc107;font-size:.63rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px;margin-top:.75rem;align-self:flex-start}
+/* Clients */
+.clients-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cli{background:var(--card);padding:1.25rem .75rem;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:var(--muted);text-align:center;transition:all .2s;min-height:62px}
+.cli:hover{background:var(--bg3);color:var(--accent)}
+/* Delivery */
+.del-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.del-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:2.25rem;transition:all .25s}
+.del-card.feat{border-color:var(--accent);background:linear-gradient(160deg,rgba(27,114,232,.09) 0%,var(--card) 60%)}
+.del-card:hover{transform:translateY(-3px)}
+.del-num{font-family:'IBM Plex Mono',monospace;font-size:.67rem;color:var(--accent);margin-bottom:1rem;display:block}
+.del-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--heading);margin-bottom:.35rem}
+.del-tag{font-size:.77rem;color:var(--accent);font-weight:500;margin-bottom:1rem}
+.del-body{font-size:.79rem;color:var(--muted);line-height:1.7}
+.del-box{margin-top:1.5rem;padding:.9rem;background:var(--bg);border-radius:6px;border-left:2px solid var(--accent);font-size:.77rem;color:var(--text);line-height:1.5}
+.del-box strong{color:var(--accent)}
+/* Contact */
+.con-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.con-title{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--heading);margin-bottom:.75rem}
+.con-body{font-size:.87rem;color:var(--muted);margin-bottom:1.75rem;line-height:1.7}
+.con-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.con-row a{color:var(--text);text-decoration:none;font-size:.84rem;transition:color .2s}
+.con-row a:hover{color:var(--accent)}
+.cert-list{display:flex;flex-direction:column;gap:.6rem}
+.cert-item{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.8rem 1.1rem;display:flex;align-items:center;gap:.85rem}
+.cert-name{font-size:.8rem;font-weight:600;color:var(--heading)}
+.cert-desc{font-size:.67rem;color:var(--muted)}
+footer{padding:1.75rem 3rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.flogo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:700;color:var(--heading)}
+@media(max-width:900px){
+  nav{padding:0 1.25rem}.nav-links{display:none}
+  section{padding:3.5rem 1.25rem}
+  .pp-grid,.tw,.svc-grid,.chart-2col,.slr-2col,.nice-wrap,.cases-2col,.del-3col,.con-wrap{grid-template-columns:1fr}
+  .stat-inner{grid-template-columns:repeat(2,1fr)}
+  .clients-grid{grid-template-columns:repeat(3,1fr)}
+  footer{flex-direction:column;gap:.75rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Pharmacoevidence</div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#data">Scale & Reach</a>
+    <a href="#evidence">Case Studies</a>
+    <a href="#clients">Clients</a>
+    <a href="#delivery">Work With Us</a>
+  </div>
+  <a href="#contact" class="nav-cta">Get in Touch</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div><div class="hero-glow"></div><div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Science-led HEOR · Tech-driven AI</div>
+    <h1>Shaping HEOR<br>with <em>Gen AI</em></h1>
+    <p class="hero-sub">The same rigorous HEOR science — delivered at half the time and half the cost through traceable, regulatory-compliant Gen AI at every stage.</p>
+    <div class="hero-actions">
+      <a href="#evidence" class="btn-p">See Case Studies</a>
+      <a href="#services" class="btn-o">Explore Services</a>
+    </div>
+    <div class="hero-certs">
+      <div class="cert-pill"><span class="cert-dot"></span>ISO/IEC 42001 AI Management</div>
+      <div class="cert-pill"><span class="cert-dot"></span>ISO 27001 · ISO 9001</div>
+      <div class="cert-pill"><span class="cert-dot"></span>First AI-SLR in a NICE HTA Submission</div>
+      <div class="cert-pill"><span class="cert-dot"></span>ISPOR EU 2025 Best Research Award</div>
+    </div>
+  </div>
+</section>
+
+<!-- STAT BAR -->
+<div class="stat-bar">
+  <div class="stat-inner">
+    <div class="stat-item"><span class="stat-num" data-target="600">0+</span><span class="stat-label">Projects Delivered</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="400">0+</span><span class="stat-label">Publications</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="70">0+</span><span class="stat-label">HTA Submissions</span></div>
+    <div class="stat-item"><span class="stat-num" data-target="50">0+</span><span class="stat-label">Expert Team</span></div>
+  </div>
+</div>
+
+<!-- PROOF POINTS -->
+<section>
+  <div class="si">
+    <div class="stag">Why Pharmacoevidence</div>
+    <h2>Three Things No Other<br>HEOR Consultancy Can Say</h2>
+    <div class="pp-grid fi">
+      <div class="pp-card"><div class="pp-icon">🏛️</div><div class="pp-title">First AI-SLR in a NICE UK Submission</div><p class="pp-body">Our AI second reviewer was accepted by NICE's Evidence Assessment Group for the Gilead seladelpar submission (GID-TA11540). <span class="pp-hl">Agreement 89–99.6%</span> across 7 parallel SLRs — within the range expected of two human reviewers.</p></div>
+      <div class="pp-card"><div class="pp-icon">🏆</div><div class="pp-title">ISPOR EU 2025 Best Research Award</div><p class="pp-body">Our multi-agent framework simulating sponsor-HTA conversations won <span class="pp-hl">Best General Podium Research Award at ISPOR Europe 2025</span> — top 5% of submissions. Co-authored with Bristol Myers Squibb.</p></div>
+      <div class="pp-card"><div class="pp-icon">⚡</div><div class="pp-title">Documented 50–65% Cost Reduction</div><p class="pp-body">Not estimates. Real deliverables: DAR at <span class="pp-hl">£30–35k vs. £70k</span>. GVD in <span class="pp-hl">2–3 months vs. 6 months</span> at £50–70k vs. £150k. First-stage SLR screening: 14 days vs. 28.5 days.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSFORMATION INFOGRAPHIC -->
+<section style="background:var(--bg2)">
+  <div class="si">
+    <div class="stag">The PCE Transformation</div>
+    <h2>From 75% Manual Work<br>to 75% Augmented Analysis</h2>
+    <p class="ssub">Every conventional HEOR service, now AI-augmented. Same scientific rigour — radically better economics.</p>
+    <div class="tw fi">
+      <!-- BEFORE -->
+      <div class="ts bef">
+        <div class="tlabel bad">Traditional HEOR Workflow</div>
+        <div style="display:flex;justify-content:center">
+          <svg class="donut-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(220,40,40,.15)" stroke-width="3.8"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e05050" stroke-width="3.8" stroke-dasharray="75 25" stroke-dashoffset="25" stroke-linecap="round"/>
+            <text x="18" y="20.5" text-anchor="middle" fill="#e05050" font-size="7" font-family="IBM Plex Mono,monospace" font-weight="600">75%</text>
+          </svg>
+        </div>
+        <div style="text-align:center"><span style="font-size:.78rem;color:#e05050;font-weight:600">Manual Work</span><br><span style="font-size:.7rem;color:var(--muted)">only 25% left for analysis</span></div>
+        <ul class="t-list bad">
+          <li>Database search: 1–2 days</li>
+          <li>Title/abstract screening: 4–8 weeks</li>
+          <li>Full-text review: 4–6 weeks</li>
+          <li>Data extraction: 6–10 weeks</li>
+          <li>Quality assessment: 1–2 weeks</li>
+          <li>Narrative synthesis: 4–6 weeks</li>
+        </ul>
+      </div>
+      <!-- MIDDLE -->
+      <div class="tm">
+        <div class="t-mid-title">Unified AI RAG Engines</div>
+        <div class="arrow-txt">⇒</div>
+        <div class="t-meta">Multi-agent<br>Human-in-loop<br>NICE · CDA aligned<br>ISO 42001 certified</div>
+      </div>
+      <!-- AFTER -->
+      <div class="ts aft">
+        <div class="tlabel good">PCE AI-Augmented Delivery</div>
+        <div style="display:flex;justify-content:center">
+          <svg class="donut-svg" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(27,114,232,.15)" stroke-width="3.8"/>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1b72e8" stroke-width="3.8" stroke-dasharray="75 25" stroke-dashoffset="25" stroke-linecap="round"/>
+            <text x="18" y="20.5" text-anchor="middle" fill="#1b72e8" font-size="7" font-family="IBM Plex Mono,monospace" font-weight="600">75%</text>
+          </svg>
+        </div>
+        <div style="text-align:center"><span style="font-size:.78rem;color:var(--accent);font-weight:600">Augmented Analysis</span><br><span style="font-size:.7rem;color:var(--muted)">only 25% residual manual</span></div>
+        <ul class="t-list good">
+          <li>AI-augmented search: 1–2 hours</li>
+          <li>RAG-assisted screening: 1–2 weeks</li>
+          <li>Automated full-text triage: 1–2 weeks</li>
+          <li>RAG data extraction: 1–2 weeks</li>
+          <li>AI quality flagging: 2–3 days</li>
+          <li>RAG-grounded synthesis: 1–2 weeks</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="si">
+    <div class="stag">Services</div>
+    <h2>Conventional HEOR Excellence,<br>AI-Augmented Delivery</h2>
+    <p class="ssub">Each service is grounded in 20+ years of expertise and 400+ publications. AI is not a separate product — it is how we deliver it faster and cheaper.</p>
+    <div class="svc-grid fi">
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">🔬</div><div class="svc-badge">50–80% faster</div></div><div class="svc-title">Evidence Synthesis</div><p class="svc-body">HTA-compliant SLRs and TLRs covering clinical outcomes, economics, utilities, PROs, epidemiology, and surrogate endpoints. 200+ reviews. PRISMA-compliant, dual-reviewer methodology.</p><div class="svc-tags"><span class="tag">SLR / TLR</span><span class="tag">PRISMA</span><span class="tag">NICE-aligned</span></div></div><div class="svc-ai"><strong>MetaSLR</strong> — multi-LLM AI second reviewer. <em>Accepted in NICE UK submission.</em> ~90% screening time reduction.</div></div>
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">💰</div><div class="svc-badge">60% faster build</div></div><div class="svc-title">Economic Modelling</div><p class="svc-body">Global CE models, BIM, Markov, PSM, country-specific adaptations, R-Shiny / Python Dash web models. 100+ models across all major HTA jurisdictions.</p><div class="svc-tags"><span class="tag">Markov / PSM</span><span class="tag">BIM</span><span class="tag">R-Shiny</span><span class="tag">Adaptations</span></div></div><div class="svc-ai"><strong>Gen-AI HE Suite</strong> — AI-generated scripts, Excel VBA, adaptations. <em>HE Chatbot: natural language model queries. Top 5% ISPOR EU 2025.</em></div></div>
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">📊</div><div class="svc-badge">PICO automated</div></div><div class="svc-title">Comparative Effectiveness & JCA</div><p class="svc-body">NMA, ITC, MAIC, STC, ML-NMR, feasibility assessments, and end-to-end EU-HTA JCA support with PICO simulation. 100+ analyses delivered for HTA submissions and publications.</p><div class="svc-tags"><span class="tag">NMA</span><span class="tag">MAIC</span><span class="tag">ML-NMR</span><span class="tag">JCA End-to-End</span><span class="tag">PICO Simulation</span></div></div><div class="svc-ai"><strong>Gen AI JCA Suite</strong> — automated PICO simulations, feasibility assessment, ITC viability analysis, country-specific reporting with full audit trails. ~70% manual effort reduction.</div></div>
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">📝</div><div class="svc-badge">Weeks → Days</div></div><div class="svc-title">Medical Writing & Dossiers</div><p class="svc-body">GVDs, AMCP dossiers, HTA briefing books, publication planning, manuscripts, SAPs, protocols, CSRs. 100+ dossiers and publications.</p><div class="svc-tags"><span class="tag">GVD</span><span class="tag">AMCP</span><span class="tag">Briefing Books</span><span class="tag">SAP / CSR</span></div></div><div class="svc-ai"><strong>GVD/Dossier Automation</strong> — RAG + multi-agent. <em>73-page GVD from 140 documents. 70–80% time saved. Co-published with BMS.</em></div></div>
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">🏛️</div><div class="svc-badge">Pre-empt NICE Qs</div></div><div class="svc-title">HTA / Payer Support</div><p class="svc-body">End-to-end submission support: NICE, SMC, PBAC, GBA-IQWIG, EU-HTA JCA, CADTH, ICER/AHRQ. Country adaptations, HTA readiness. 70+ submissions.</p><div class="svc-tags"><span class="tag">NICE</span><span class="tag">CADTH</span><span class="tag">EU-HTA JCA</span><span class="tag">GBA-IQWIG</span></div></div><div class="svc-ai"><strong>Conversa HTA Simulation</strong> — multi-agent NICE-style Q&amp;A. <em>80–85% concordance with actual NICE clarification questions. ISPOR EU 2025 Award Winner.</em></div></div>
+      <div class="svc-card"><div class="svc-top"><div class="svc-head"><div class="svc-icon">🧬</div><div class="svc-badge">Auto SAP / Survival</div></div><div class="svc-title">Real-World Evidence & Biostatistics</div><p class="svc-body">RWE design, database analyses, PRO analyses, clinical trial biostatistics, survival analysis, surrogacy, SOC benchmarking, FDA DCOA strategy. 50+ studies.</p><div class="svc-tags"><span class="tag">RWE</span><span class="tag">PRO / DCOA</span><span class="tag">Survival</span><span class="tag">FDA Prep</span></div></div><div class="svc-ai"><strong>AI Protocol/SAP Writer</strong> + <strong>FDA COA Simulation</strong> — multi-agent regulatory review simulation. <em>Co-published with BMS, ISPOR EU 2025.</em></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARTS: PROJECT EXPERIENCE + DISEASE AREAS -->
+<section id="data" style="background:var(--bg2)">
+  <div class="si">
+    <div class="stag">Our Scale & Reach</div>
+    <h2>600+ Projects Across<br>50+ Therapeutic Areas</h2>
+    <div class="chart-2col fi">
+      <div class="chart-card">
+        <div class="chart-title">Project Experience Breakdown</div>
+        <div class="chart-sub">600+ total projects delivered across service lines</div>
+        <div style="height:290px"><canvas id="projectChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Disease Area Coverage</div>
+        <div class="chart-sub">Hover segments for counts · 50+ therapeutic areas covered</div>
+        <div style="height:290px"><canvas id="diseaseChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLR TIME COMPARISON -->
+<section>
+  <div class="si">
+    <div class="stag">Efficiency Impact</div>
+    <h2>SLR Lifecycle:<br>Traditional vs. AI-Assisted</h2>
+    <p class="ssub">Same PRISMA methodology. Same NICE compliance. Dramatically compressed timelines.</p>
+    <div class="slr-2col fi">
+      <div>
+        <div class="slr-col-lbl trad">Traditional Workflow</div>
+        <div class="slr-row"><div class="slr-phase">Database Search <span style="color:#e05050">1–2 days</span></div><div class="slr-track"><div class="slr-bar trad" data-w="5"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Title/Abstract Screening <span style="color:#e05050">4–8 weeks</span></div><div class="slr-track"><div class="slr-bar trad" data-w="80"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Full-Text Review <span style="color:#e05050">4–6 weeks</span></div><div class="slr-track"><div class="slr-bar trad" data-w="70"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Data Extraction <span style="color:#e05050">6–10 weeks</span></div><div class="slr-track"><div class="slr-bar trad" data-w="100"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Quality Assessment <span style="color:#e05050">1–2 weeks</span></div><div class="slr-track"><div class="slr-bar trad" data-w="30"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Narrative Synthesis <span style="color:#e05050">4–6 weeks</span></div><div class="slr-track"><div class="slr-bar trad" data-w="70"></div></div></div>
+      </div>
+      <div>
+        <div class="slr-col-lbl ai">PCE MetaSLR (AI-Assisted)</div>
+        <div class="slr-row"><div class="slr-phase">AI-Augmented Search <span style="color:var(--accent)">1–2 hours</span></div><div class="slr-track"><div class="slr-bar ai" data-w="2"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">RAG-Assisted Screening <span style="color:var(--accent)">1–2 weeks</span></div><div class="slr-track"><div class="slr-bar ai" data-w="22"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">Automated Full-Text Triage <span style="color:var(--accent)">1–2 weeks</span></div><div class="slr-track"><div class="slr-bar ai" data-w="18"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">RAG Data Extraction <span style="color:var(--accent)">1–2 weeks</span></div><div class="slr-track"><div class="slr-bar ai" data-w="18"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">AI Quality Flagging <span style="color:var(--accent)">2–3 days</span></div><div class="slr-track"><div class="slr-bar ai" data-w="6"></div></div></div>
+        <div class="slr-row"><div class="slr-phase">RAG-Grounded Synthesis <span style="color:var(--accent)">1–2 weeks</span></div><div class="slr-track"><div class="slr-bar ai" data-w="18"></div></div></div>
+        <div class="slr-save-box">
+          <div class="slr-save-num">50–80%</div>
+          <div class="slr-save-lbl">Estimated time reduction across the SLR lifecycle</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NICE CASE STUDY -->
+<section id="evidence" style="background:var(--bg2)">
+  <div class="si">
+    <div class="stag">Featured Case Study</div>
+    <h2>World's First AI-Assisted SLR<br>in a NICE HTA Submission</h2>
+    <div class="nice-wrap fi">
+      <div>
+        <div class="nice-stamp">🏛️ NICE UK · Gilead · GID-TA11540</div>
+        <div class="nice-title">Seladelpar — Primary Biliary Cholangitis</div>
+        <p class="nice-body">AI deployed as a second reviewer for 7 parallel SLRs using Claude 3.5 Sonnet, aligned to NICE and CDA position statements. NICE Evidence Assessment Group accepted the approach as appropriate — setting a global precedent for AI in HTA submissions.</p>
+        <div class="nice-stats">
+          <div class="nice-stat"><span class="nice-stat-n">7</span><span class="nice-stat-l">Parallel SLRs</span></div>
+          <div class="nice-stat"><span class="nice-stat-n">~50%</span><span class="nice-stat-l">Time Saved</span></div>
+          <div class="nice-stat"><span class="nice-stat-n">4 of 7</span><span class="nice-stat-l">Above 95% ideal threshold</span></div>
+        </div>
+      </div>
+      <div class="nice-chart-box">
+        <div class="nice-chart-ht">Human–AI Agreement Rate by SLR Domain</div>
+        <div class="nice-chart-st">All 7 SLRs exceeded the &gt;80% ISPOR threshold for appropriate AI use</div>
+        <div style="height:255px"><canvas id="niceChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OTHER CASES -->
+<section>
+  <div class="si">
+    <div class="stag">More Case Studies</div>
+    <h2>Peer-Reviewed.<br>Published With Pharma Partners.</h2>
+    <div class="cases-2col fi">
+      <div class="case-card">
+        <div class="case-lbl">Bristol Myers Squibb × ISPOR EU 2025</div>
+        <div class="case-title">GVD Automation via RAG Pipeline & Multi-Agent Integration</div>
+        <p class="case-body">140 documents ingested via OCR and RAG pipeline, generating a 73-page GVD with disease background, management, and unmet needs sections — including tables, bar graphs, and pie charts, requiring minimal human intervention. SME-validated for accuracy, completeness, and traceability. Published in Value in Health, Vol. 28.</p>
+        <div class="case-metric"><span class="case-n">70–80%</span><span class="case-l">time savings vs. manual-only GVD development</span></div>
+      </div>
+      <div class="case-card">
+        <div class="case-lbl">BMS × ISPOR Europe 2025</div>
+        <div class="case-title">Simulating Sponsor-HTA Conversations: Multi-Agent GenAI Framework</div>
+        <p class="case-body">Role-based multi-agent LLM system simulating full NICE HTA interactions — secretariat lead, ERG economic reviewer, clinical evidence reviewer, PRO/HRQoL reviewer, PPI officer. Generated 104 structured clarification questions (29 clinical, 62 economic, 13 textual). SME validation: 80–85% concordance with actual NICE clarifications.</p>
+        <div class="award">🏆 ISPOR EU 2025 Best Research Award · Top 5%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients" style="background:var(--bg2)">
+  <div class="si">
+    <div class="stag">Clients</div>
+    <h2>Trusted by Global Pharma Leaders</h2>
+    <div class="clients-grid fi">
+      <div class="cli">AstraZeneca</div><div class="cli">Novartis</div><div class="cli">Gilead Sciences</div>
+      <div class="cli">Bristol Myers Squibb</div><div class="cli">Takeda</div>
+      <div class="cli">Jazz Pharma</div><div class="cli">Novo Nordisk</div><div class="cli">UCB</div>
+      <div class="cli">Otsuka</div><div class="cli">Galderma</div>
+      <div class="cli">Lundbeck</div><div class="cli">Iovance Bio</div><div class="cli">EMD Serono</div>
+      <div class="cli">Sedana Medical</div><div class="cli">Beckley Psytech</div>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERY MODELS -->
+<section id="delivery">
+  <div class="si">
+    <div class="stag">How We Work Together</div>
+    <h2>Three Ways to Partner</h2>
+    <div class="del-3col fi">
+      <div class="del-card feat">
+        <span class="del-num">Model 01</span>
+        <div class="del-title">Service Partner</div>
+        <div class="del-tag">Full-service AI-augmented delivery</div>
+        <p class="del-body">We act as your end-to-end partner. All deliverables produced using our GenAI infrastructure with full expert oversight and traceability. Most popular entry point.</p>
+        <div class="del-box"><strong>DAR (5–6 reviews):</strong> £30–35k vs. £70k conventional<br><strong>GVD:</strong> £50–70k / 2–3 months vs. £150k / 6 months</div>
+      </div>
+      <div class="del-card">
+        <span class="del-num">Model 02</span>
+        <div class="del-title">Customised Platform</div>
+        <div class="del-tag">Bespoke AI built on your server</div>
+        <p class="del-body">We design, build, and deploy a GenAI application tailored to your workflows — on your infrastructure or private AWS. Complete data privacy.</p>
+        <div class="del-box"><strong>ROI case:</strong> 100+ dossiers over 5 years → millions in cumulative savings</div>
+      </div>
+      <div class="del-card">
+        <span class="del-num">Model 03</span>
+        <div class="del-title">Subscription</div>
+        <div class="del-tag">Access our apps on AWS</div>
+        <p class="del-body">Subscription access to our full suite of GenAI HEOR applications — hosted, maintained, and continuously updated. No infrastructure required from your side.</p>
+        <div class="del-box"><strong>Best for:</strong> Teams running 10+ dossiers/year seeking per-use AI efficiency gains</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:var(--bg2)">
+  <div class="si">
+    <div class="con-wrap fi">
+      <div>
+        <div class="stag">Get in Touch</div>
+        <div class="con-title">Let's Talk About Your Next Submission</div>
+        <p class="con-body">Whether you have a specific project, want to explore AI-augmented workflows, or need a rapid turnaround on an HTA submission — we're ready to scope it with you.</p>
+        <div class="con-row">✉️ <a href="mailto:barinder.singh@pharmacoevidence.com">barinder.singh@pharmacoevidence.com</a></div>
+        <div class="con-row">🌐 <a href="https://pharmacoevidence.com" target="_blank">pharmacoevidence.com</a></div>
+        <div class="con-row">📍 <span style="font-size:.82rem;color:var(--muted)">Mohali, India · London, UK · Canada</span></div>
+        <div style="margin-top:1.75rem"><a href="mailto:barinder.singh@pharmacoevidence.com" class="btn-p">Start a Conversation</a></div>
+      </div>
+      <div class="cert-list">
+        <div class="cert-item"><span style="font-size:1.1rem">🤖</span><div><div class="cert-name">ISO/IEC 42001</div><div class="cert-desc">Artificial Intelligence Management System — Certified</div></div></div>
+        <div class="cert-item"><span style="font-size:1.1rem">🔒</span><div><div class="cert-name">ISO 27001</div><div class="cert-desc">Information Security Management — Certified</div></div></div>
+        <div class="cert-item"><span style="font-size:1.1rem">✅</span><div><div class="cert-name">ISO 9001:2015</div><div class="cert-desc">Quality Management System — Certified</div></div></div>
+        <div class="cert-item"><span style="font-size:1.1rem">🌱</span><div><div class="cert-name">SBTi Committed · ESG Registered</div><div class="cert-desc">Level A supplier · Women-Owned Business</div></div></div>
+        <div class="cert-item"><span style="font-size:1.1rem">📊</span><div><div class="cert-name">Dun & Bradstreet</div><div class="cert-desc">Certified for Financial Health</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="flogo">Pharmacoevidence</div>
+  <div style="font-size:.72rem;color:var(--muted)">© 2025 Pharmacoevidence Pvt. Ltd. · Confidential — For Intended Recipients Only.</div>
+  <div style="font-size:.72rem;color:var(--muted)">Mohali · London · Canada</div>
+</footer>
+
+<script>
+// Counters
+function animCount(el){
+  const t=+el.dataset.target;let s=null;
+  const f=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/1800,1),e=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(e*t)+'+';if(p<1)requestAnimationFrame(f);};
+  requestAnimationFrame(f);
+}
+
+// Chart defaults
+Chart.defaults.color='#b8cce8';
+Chart.defaults.font={family:"'IBM Plex Sans',sans-serif",size:11};
+
+function initProjectChart(){
+  new Chart(document.getElementById('projectChart'),{
+    type:'bar',
+    data:{
+      labels:['SLRs / TLRs','NMA / ITC / MAIC','Economic Models','Dossiers & Pubs','HTA Submissions','RWE / DB Studies','Gen AI Projects','PRO Analyses'],
+      datasets:[{
+        label:'Projects Delivered',
+        data:[200,100,100,100,70,50,40,20],
+        backgroundColor:['rgba(27,114,232,.88)','rgba(27,114,232,.78)','rgba(27,114,232,.7)','rgba(123,79,216,.82)','rgba(123,79,216,.72)','rgba(27,114,232,.6)','rgba(123,79,216,.62)','rgba(27,114,232,.52)'],
+        borderColor:'transparent',borderRadius:4,borderSkipped:false
+      }]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'+ projects'}}},
+      scales:{x:{grid:{color:'rgba(26,45,94,.5)'},ticks:{color:'#4e6488'},border:{display:false}},
+              y:{grid:{display:false},ticks:{color:'#b8cce8',font:{size:10.5}},border:{display:false}}}}
+  });
+}
+
+function initDiseaseChart(){
+  new Chart(document.getElementById('diseaseChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Oncology','Cardiovascular','Neurology','Immunology','Diabetes & Metabolic','Respiratory','Rare Diseases','Infectious','Dermatology','Other TAs'],
+      datasets:[{
+        data:[200,60,55,50,45,40,40,35,30,110],
+        backgroundColor:['#1b72e8','#2d85f5','#4a9aff','#7b4fd8','#9b6fe8','#3b62d8','#5b82f0','#6b92ff','#a47ff0','#2250b0'],
+        borderColor:'rgba(11,21,53,.9)',borderWidth:2,hoverOffset:8
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+      plugins:{legend:{position:'right',labels:{boxWidth:10,padding:9,font:{size:10},color:'#b8cce8'}},
+               tooltip:{callbacks:{label:c=>' '+c.label+': '+c.raw+'+ projects'}}}}
+  });
+}
+
+function initNiceChart(){
+  const vals=[99.6,97.1,97.9,89.0,95.2,94.1,91.8];
+  new Chart(document.getElementById('niceChart'),{
+    type:'bar',
+    data:{
+      labels:['Economic Evals','Clinical Outcomes','Safety','Humanistic Burden','Treat. Patterns','PROs','Epidemiology'],
+      datasets:[
+        {label:'Agreement %',data:vals,
+         backgroundColor:vals.map(v=>v>=95?'rgba(27,114,232,.85)':'rgba(123,79,216,.8)'),
+         borderRadius:3,borderSkipped:false,borderColor:'transparent'},
+        {label:'>80% threshold',data:Array(7).fill(80),type:'line',
+         borderColor:'rgba(224,80,80,.6)',borderWidth:1.5,borderDash:[4,4],
+         pointRadius:0,fill:false}
+      ]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{boxWidth:10,padding:12,font:{size:10}}},
+               tooltip:{callbacks:{label:c=>c.datasetIndex===0?' '+c.raw+'%':''}}},
+      scales:{x:{min:80,max:100,grid:{color:'rgba(26,45,94,.5)'},
+                 ticks:{color:'#4e6488',callback:v=>v+'%'},border:{display:false}},
+              y:{grid:{display:false},ticks:{color:'#b8cce8',font:{size:10}},border:{display:false}}}}
+  });
+}
+
+// Intersection Observer
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    const el=en.target;
+    el.classList.add('vis');
+    // SLR bars
+    el.querySelectorAll('.slr-bar[data-w]').forEach(b=>{setTimeout(()=>b.style.width=b.dataset.w+'%',150);});
+    io.unobserve(el);
+  });
+},{threshold:.1});
+document.querySelectorAll('.fi').forEach(el=>io.observe(el));
+
+// Stat counters
+const sio=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    en.target.querySelectorAll('.stat-num[data-target]').forEach(n=>{if(!n.dataset.done){n.dataset.done='1';animCount(n);}});
+    sio.unobserve(en.target);
+  });
+},{threshold:.2});
+document.querySelectorAll('.stat-bar').forEach(el=>sio.observe(el));
+
+// Lazy chart init
+const charts={projectChart:initProjectChart,diseaseChart:initDiseaseChart,niceChart:initNiceChart};
+const cio=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting)return;
+    const fn=charts[en.target.id];
+    if(fn){fn();delete charts[en.target.id];}
+    cio.unobserve(en.target);
+  });
+},{threshold:.1});
+Object.keys(charts).forEach(id=>{const el=document.getElementById(id);if(el)cio.observe(el);});
+
+// Nav active state
+window.addEventListener('scroll',()=>{
+  let cur='';
+  document.querySelectorAll('section[id]').forEach(s=>{if(window.scrollY>=s.offsetTop-90)cur=s.id;});
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+  });
+},{passive:true});
+</script>
+</body>
+</html>
